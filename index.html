@@ -2,9 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ORVÈNE — Skin & Scent</title><meta name="description" content="Discover Orvène fragrances and skincare in an interactive boutique by Sugan Chandrasekar."><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
 <body><header><nav><button aria-label="Menu" data-go="menu"><svg viewBox="0 0 24 24"><path d="M1 8h22M1 16h22"/></svg></button><button class="wide" data-go="1">Fragrance</button><button class="wide" data-go="2">Skincare</button></nav>
 <a href="#" class="logo">ORVÈNE</a>
-<nav><button data-go="theme" aria-label="Switch theme">◐</button><button class="wide" data-go="3">Saved ♡</button><button aria-label="Shopping bag" data-go="bag"><svg viewBox="0 0 24 24"><path d="M4 7h16l2 15H2zM8 10V5a4 4 0 018 0v5"/></svg><b id="count"></b></button></nav></header>
+<nav><a class="wide" href="#contact">Contact</a><button data-go="theme" aria-label="Switch theme">◐</button><button class="wide" data-go="3">Saved ♡</button><button aria-label="Shopping bag" data-go="bag"><svg viewBox="0 0 24 24"><path d="M4 7h16l2 15H2zM8 10V5a4 4 0 018 0v5"/></svg><b id="count"></b></button></nav></header>
 <main><section class="campaign"><div id="gallery"></div><div class="intro"><h1>Skin &amp; Scent</h1><div><p>Four fragrances. Four creams.<br>Find the pair that feels like you.</p><button class="primary" data-go="0">Shop collection ↗</button></div></div></section>
 <section id="edit"><h2>The edit</h2><div id="filters"></div><div id="cards"></div></section>
 <section id="story"><div class="scene"><div class="model"><canvas aria-label="Rose de Soie perfume" tabindex="0"></canvas></div><div><small>THE SCENT IN THREE NOTES</small><h2>Rose de Soie</h2><p>01　Lychee · A bright opening</p><p>02　Damask rose · A floral heart</p><p>03　Sandalwood · A warm finish</p><button data-go="p0" class="primary">Explore Rose de Soie ↗</button></div></div></section><section class="pair"><small>THE RITUAL</small><h2>Find your pairing</h2><button data-go="quiz">Morning or evening? ↗</button></section></main>
-<footer>© 2026 ORVÈNE · Concept boutique<br>Developed by Sugan Chandrasekar</footer>
+<section id="contact" aria-labelledby="contact-title">
+<img loading="lazy" src="hero.jpg" alt="Rose de Soie and Crème Rosée with floating petals">
+<div><small>ORVÈNE · COLOMBO, SRI LANKA</small>
+<h2 id="contact-title">A personal touch</h2>
+<p>Looking for a gift or a fragrance to wear every day? Tell us which scents you love.</p>
+<a class="wa primary" id="inquiry" target="_blank" rel="noopener noreferrer">Continue on WhatsApp ↗</a>
+<p class="note">Demo boutique · Choose a recipient in WhatsApp.<br>Sample email · hello@orvene.example</p></div>
+</section>
+<footer><a href="#" class="signature">ORVÈNE</a>
+<nav aria-label="Footer"><button data-go="1">Fragrance</button><button data-go="2">Skincare</button><a href="#contact">Contact</a><a href="#">Back to top ↑</a></nav>
+<div>© 2026 ORVÈNE · Concept boutique<br>Developed by Sugan Chandrasekar</div></footer>
+<a class="bubble" id="whatsapp" aria-label="Share an inquiry on WhatsApp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23a13 13 0 1 1 5 5l-7 2z"/><path fill="currentColor" stroke="none" d="M11 9q1-1 2 1l1 3-2 2q2 4 6 5l2-2 4 2q0 5-5 4-8-2-11-10-1-4 3-5"/></svg></a>
 <dialog aria-label="Boutique"><button class="close" aria-label="Close" data-go="close">×</button><div id="panel"></div></dialog></body></html>

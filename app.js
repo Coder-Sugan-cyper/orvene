@@ -18,9 +18,15 @@ function show(html){
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
+// Leave the recipient blank for portfolio demonstrations.
+const whatsappNumber=''
+function whatsapp(message){
+ return 'https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message+' '+location.origin+'/')
+}
+for(const id of ['#whatsapp','#inquiry'])$(id).href=whatsapp('Hello ORVÈNE! Could you help me choose a fragrance and skincare pairing?')
 function detail(){
  const [name,type,notes,prices]=products[current]
- show('<div class="stage">'+photo(current)+btn('spin','View in 3D ↻')+'</div><small>'+type+'</small><h2>'+name+'</h2><p>'+notes+'</p><div class="row">'+ml.map((v,i)=>btn('s'+i,v+' ml','option '+(size===i?'active':''))).join('')+'</div><div class="row"><strong>'+money(prices[size])+'</strong>'+btn('add','Add to bag','primary')+'</div>')
+ show('<div class="stage">'+photo(current)+btn('spin','View in 3D ↻')+'</div><small>'+type+'</small><h2>'+name+'</h2><p>'+notes+'</p><div class="row">'+ml.map((v,i)=>btn('s'+i,v+' ml','option '+(size===i?'active':''))).join('')+'</div><div class="row"><strong>'+money(prices[size])+'</strong>'+btn('add','Add to bag','primary')+'</div><a class="ask" target="_blank" rel="noopener noreferrer" href="'+whatsapp('Hello ORVÈNE! Could you tell me more about '+name+' ('+ml[size]+' ml, '+money(prices[size])+')?')+'">Share inquiry on WhatsApp ↗</a>')
 }
 function cart(check=false){
  let total=0
@@ -42,7 +48,8 @@ document.addEventListener('click',async e=>{
  }
  if(a==='receipt')return receiptView()
  if(a==='print')return window.print()
- if(a==='menu')return show(['Fragrance','Skincare','Saved','Find your pairing','Shopping bag',...(localStorage.lastOrder?['Last receipt']:[])].map((v,j)=>btn([1,2,3,'quiz','bag','receipt'][j],v,'full menu')).join(''))
+ if(a==='contact'){modal.close();$('#contact').scrollIntoView();return}
+ if(a==='menu')return show(['Fragrance','Skincare','Saved','Find your pairing','Shopping bag','Contact',...(localStorage.lastOrder?['Last receipt']:[])].map((v,j)=>btn([1,2,3,'quiz','bag','contact','receipt'][j],v,'full menu')).join(''))
  if(a==='quiz')return show('<h2>Choose a ritual</h2>'+btn('am','Morning · fresh & floral','full option')+btn('pm','Evening · warm & woody','full option'))
  if(a==='am'||a==='pm'){const j=a==='am'?0:2;return show('<h2>Your pairing</h2>'+[j+1,j].map(n=>btn('p'+n,photo(n)+products[n][0]+' ↗','line full')).join(''))}
  if(/^[0-3]$/.test(a)){filter=+a;render();modal.close();$('#edit').scrollIntoView();return}
