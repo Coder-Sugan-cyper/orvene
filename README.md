@@ -9,3 +9,5 @@ Select a product and choose View in 3D. Drag horizontally or use arrow keys. The
 Saved products and the bag stay in the browser. POST /api/checkout validates quantities and calculates a simulated receipt. It does not store orders, charge customers or arrange delivery.
 
 Deploy the repository root on Vercel using Other with default settings. Keep api/checkout.js in its subdirectory.
+
+Eight sample products, two display themes and a scroll-driven 3D story. Checkout validates the selected delivery rate on the server. Form fields stay in memory on the device. Only the last simulated receipt is saved locally.

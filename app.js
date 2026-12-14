@@ -3,7 +3,8 @@ import viewer from './viewer.js'
 const $=s=>document.querySelector(s), modal=$('dialog'),panel=$('#panel')
 let saved=JSON.parse(localStorage.saved||'[]'),bag=JSON.parse(localStorage.bag||'{}'),filter=0,current=0,size=1,busy=false
 const labels=['All','Fragrance','Skincare','Saved'],ml=[30,50,100],money=n=>'Rs. '+n.toLocaleString('en-US')
-const photo=i=>'<span class="photo" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*100+'%"></span>'
+const tile=i=>'<span class="photo tile" style="--x:'+i%3*50+'%;--y:'+Math.floor(i/3)*50+'%"></span>'
+const photo=i=>i>=4?tile(i-1):'<span class="photo" style="--x:'+i%2*100+'%;--y:'+Math.floor(i/2)*100+'%"></span>'
 const btn=(go,title,c='')=>'<button data-go="'+go+'" class="'+c+'">'+title+'</button>'
 const heart=i=>'<button aria-label="Save '+products[i][0]+'" aria-pressed="'+saved.includes(i)+'" class="heart" data-go="h'+i+'">'+(saved.includes(i)?'♥':'♡')+'</button>'
 function render(){
@@ -28,19 +29,25 @@ function cart(check=false){
   total+=amount
   return '<div class="line">'+photo(+k[0])+'<div>'+p[0]+' · '+ml[k[1]]+' ml<br>'+money(amount)+'<br>'+(check?'Qty '+n:btn('-'+k,'−')+n+(n<10?btn('+'+k,'+'):' max'))+'</div></div>'
  }).join('')
- show('<h2>'+(check?'Review order':'Your bag')+'</h2>'+(items?items+'<div class="row">Total <strong>'+money(total)+'</strong></div>'+(check?'<p>Demo only. No payment, delivery or personal information required.</p>'+btn('confirm','Place demo order','primary full')+btn('bag','Edit bag','full'):btn('review','Demo checkout ↗','primary full')):'<p>Your bag is empty.</p>')+btn('0','Continue shopping','full'))
+ show('<h2>'+(check?'Review order':'Your bag')+'</h2>'+(items?items+'<div class="row">Total <strong>'+money(total)+'</strong></div>'+(check?'<form id="order"><p>Demo checkout · Use sample details. No payment or shipment.</p><label>Name<input required pattern=".*[A-Za-z].*" maxlength="60" placeholder="Alex Silva"></label><label>Phone<input type="tel" required pattern="0[0-9]{9}" placeholder="0771234567"></label><label>Delivery address<input required minlength="6" maxlength="160" placeholder="12 Rose Street, Colombo"></label><label>Delivery<select id="ship"><option value="0">Standard · Free</option><option value="500">Express · Rs. 500</option></select></label><p>Cash on delivery · Simulation</p><strong id="due"></strong></form>'+btn('confirm','Place demo order','primary full')+btn('bag','Edit bag','full'):btn('review','Checkout ↗','primary full')):'<p>Your bag is empty.</p>')+btn('0','Continue shopping','full'))
 }
 document.addEventListener('click',async e=>{
  const button=e.target.closest('[data-go]'),a=button?.dataset.go
  if(!a||busy)return
  const i=Number(a[1]),key=a.slice(1)
  if(a==='close')return modal.close()
- if(a==='menu')return show(['Fragrance','Skincare','Saved','Find your pairing','Shopping bag'].map((v,j)=>btn([1,2,3,'quiz','bag'][j],v,'full menu')).join(''))
+ if(a==='theme'){
+  localStorage.dark=document.body.classList.toggle('dark')?'yes':'no'
+  animateGallery();return
+ }
+ if(a==='receipt')return receiptView()
+ if(a==='print')return window.print()
+ if(a==='menu')return show(['Fragrance','Skincare','Saved','Find your pairing','Shopping bag',...(localStorage.lastOrder?['Last receipt']:[])].map((v,j)=>btn([1,2,3,'quiz','bag','receipt'][j],v,'full menu')).join(''))
  if(a==='quiz')return show('<h2>Choose a ritual</h2>'+btn('am','Morning · fresh & floral','full option')+btn('pm','Evening · warm & woody','full option'))
  if(a==='am'||a==='pm'){const j=a==='am'?0:2;return show('<h2>Your pairing</h2>'+[j+1,j].map(n=>btn('p'+n,photo(n)+products[n][0]+' ↗','line full')).join(''))}
  if(/^[0-3]$/.test(a)){filter=+a;render();modal.close();$('#edit').scrollIntoView();return}
  if(a[0]==='h'){saved=saved.includes(i)?saved.filter(n=>n!==i):saved.concat(i);return render()}
- if(a==='spin'){const stage=$('.stage');stage.innerHTML='<canvas aria-label="Drag to rotate, or use left and right arrow keys" tabindex="0"></canvas>'+btn('photo','Drag to rotate · Photo ↩');return viewer($('canvas'),current,products[current][0])}
+ if(a==='spin'){const stage=$('.stage');stage.innerHTML='<canvas aria-label="Drag to rotate, or use left and right arrow keys" tabindex="0"></canvas>'+btn('photo','Drag to rotate · Photo ↩');return viewer($('.stage canvas'),current,products[current][0])}
  if(a==='photo')return detail()
  if(a[0]==='p'){current=i;size=1;return detail()}
  if(a[0]==='s'){size=i;return detail()}
@@ -51,14 +58,51 @@ document.addEventListener('click',async e=>{
   render();return cart(a==='review')
  }
  if(a==='confirm'){
+  if(!$('#order').reportValidity())return
+  const fee=Number($('#ship').value)
   busy=true;button.textContent='Checking total…'
   try{
-   const result=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(bag),signal:AbortSignal.timeout(10000)})
+   const result=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:bag,shipping:fee}),signal:AbortSignal.timeout(10000)})
    if(!result.ok)throw Error()
    const receipt=await result.json()
-   bag={};render();show('<h2>Demo complete</h2><p>Reference '+receipt.reference+' · '+money(receipt.total)+'</p><p>No charge was made.</p>'+btn('0','Back to the edit','primary full'))
+   if(receipt.grandTotal!==receipt.total+fee||!receipt.demo||!Number.isFinite(receipt.total))throw Error()
+   localStorage.lastOrder=JSON.stringify({...receipt,bag,fee})
+   bag={};render();receiptView()
   }catch{show('<h2>Checkout unavailable</h2><p>Your bag is saved. Please try again.</p>'+btn('bag','Return to bag','primary full'))}
   finally{busy=false}
  }
 })
 render()
+
+function receiptView(){
+ const {bag:items,fee,total,reference}=JSON.parse(localStorage.lastOrder)
+ show('<small>ORVÈNE · DEMO RECEIPT</small><h2>Order confirmed</h2><p id="ref"></p>'+Object.entries(items).map(([k,n])=>'<p>'+products[k[0]][0]+' · '+ml[k[1]]+' ml × '+Number(n)+' — '+money(products[k[0]][3][k[1]]*n)+'</p>').join('')+'<p>Delivery '+money(fee)+'</p><strong>Total '+money(total+fee)+'</strong><p>No payment or delivery will be made.</p>'+btn('print','Print receipt','primary full')+btn('0','Continue shopping','full'))
+ $('#ref').textContent='Reference '+reference
+}
+document.addEventListener('change',e=>{
+ if(e.target.id==='ship')$('#due').textContent='Total including delivery '+money(Object.entries(bag).reduce((t,[k,n])=>t+products[k[0]][3][k[1]]*n,Number(e.target.value)))
+})
+document.addEventListener('submit',e=>{e.preventDefault();$('[data-go="confirm"]')?.click()})
+document.body.classList.toggle('dark',localStorage.dark==='yes')
+const gallery=$('#gallery')
+gallery.innerHTML=[tile(0),tile(1),photo(0),tile(2),photo(5),tile(7),tile(8)].map((img,i)=>'<button aria-label="Explore '+products[[1,2,0,7,5,4,6][i]][0]+'" data-go="p'+[1,2,0,7,5,4,6][i]+'" style="--d:'+Math.abs(3-i)+'">'+img+'</button>').join('')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function animateGallery(){
+ if(reduced.matches)return
+ for(const item of gallery.children){
+ const shift=gallery.clientWidth/2-item.offsetLeft-item.offsetWidth/2
+ item.animate([{transform:'translateX('+shift+'px) scale(.65)',opacity:0},{transform:'none',opacity:1}],{duration:950,easing:'cubic-bezier(.18,.75,.24,1)'})
+ }
+}
+animateGallery()
+const story=$('#story'),rotate=viewer($('.model canvas'),0,products[0][0])
+let last=-1
+function scrollStory(){
+ const y=story.getBoundingClientRect().top
+ if(reduced.matches||y>innerHeight||y < -story.offsetHeight)return
+ const t=Math.max(0,Math.min(1,(innerHeight-y)/(innerHeight+story.offsetHeight)))
+ if(Math.abs(t-last)<.002)return
+ last=t;rotate((t-.5)*4)
+ story.style.setProperty('--t',t)
+}
+addEventListener('scroll',scrollStory,{passive:true});scrollStory()

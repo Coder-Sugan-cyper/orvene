@@ -1,6 +1,6 @@
 // Orthographic software renderer. Sweep a rounded bottle or jar profile around the vertical axis.
 export default function viewer(canvas,id,name){
- const ctx=canvas.getContext('2d'),jar=id%2,cap=['#85041b','#85041b','#51210c','#40104c'][id],body=['#ffaf80','#f7b99d','#e49737','#c49edb'][id]
+ const ctx=canvas.getContext('2d'),jar=id%2,cap=['#85041b','#85041b','#51210c','#40104c','#073c20','#d29b56','#261621','#bf4929'][id],body=['#ffaf80','#f7b99d','#e49737','#c49edb','#9ebd5e','#ffe4bf','#ae526c','#fdb692'][id]
  canvas.width=800;canvas.height=800
  const rings=jar?[[248,200],[254,216],[336,216],[344,211],[352,220],[554,220],[574,205],[580,182]]:[[316,48],[324,170],[342,192],[370,200],[596,200],[628,185],[639,158]]
  const power=t=>Math.sign(t)*Math.abs(t)**(jar?1:.42)
@@ -47,5 +47,5 @@ export default function viewer(canvas,id,name){
  canvas.onpointermove=e=>{if(last!==undefined){angle+=(e.clientX-last)*.018;last=e.clientX;draw()}}
  canvas.onlostpointercapture=()=>last=undefined
  canvas.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){angle+=e.key==='ArrowLeft'?-.25:.25;draw()}}
- canvas.focus();draw()
+ canvas.focus({preventScroll:true});draw();return a=>{angle=a;draw()}
 }
