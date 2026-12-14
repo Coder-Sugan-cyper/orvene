@@ -10,7 +10,7 @@ http.createServer(async(req,res)=>{
   res.status=n=>({json:data=>res.writeHead(n,{'Content-Type':'application/json'}).end(JSON.stringify(data))})
   return checkout(req,res)
  }
- if(!['index.html','app.js','catalog.js','style.css','viewer.js','hero.jpg','grid.jpg','studio.jpg'].includes(path))return res.writeHead(404).end()
- res.setHeader('Content-Type',({html:'text/html',css:'text/css',js:'text/javascript',jpg:'image/jpeg'})[path.split('.')[1]])
+ if(!['index.html','app.js','catalog.js','style.css','viewer.js','hero.jpg','grid.jpg','studio.jpg','scents.png'].includes(path))return res.writeHead(404).end()
+ res.setHeader('Content-Type',({html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',jpg:'image/jpeg'})[path.split('.')[1]])
  fs.createReadStream(path).on('error',()=>res.end()).pipe(res)
 }).listen(4173,'127.0.0.1')

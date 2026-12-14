@@ -50,3 +50,26 @@ footer nav{justify-content:center;flex-wrap:wrap;gap:8px 24px}
 footer nav a{padding:10px 0}
 @media(max-width:980px){header nav{gap:0}header nav .wide{display:none}}
 @media(max-width:760px){#contact{grid-template-columns:1fr}#contact>div{padding:38px 7% 48px}#contact img{aspect-ratio:1.45}footer{padding-bottom:84px}.bubble{width:50px;height:50px;right:12px}}
+
+#perfumes,#reviews{scroll-margin-top:74px;padding:52px 5%}
+#perfumes{text-align:center;overflow:hidden;color:#380d20;transition:background-color .65s}
+#perfumes h2{font-size:clamp(32px,4vw,60px);margin:0 0 10px}
+#scents button,#turn{padding:0 16px;border-bottom:2px solid transparent}
+#scents [aria-pressed=true],#turn{border-color:currentColor}
+.showcase{position:relative;display:grid;place-items:center;touch-action:pan-y}
+#word{position:absolute;color:#fff;font:bold 23vw/1 Arial;letter-spacing:-.085em;padding-right:.08em;pointer-events:none}
+#flacon{position:relative;width:min(100%,54vh,620px);aspect-ratio:1;background:url(scents.png) no-repeat 0 0/200% 200%;animation:floatBottle 5s ease-in-out infinite}
+@keyframes floatBottle{50%{translate:0 -9px}}
+.scentBar,.reviewHead{display:flex;align-items:center;justify-content:space-between}
+.scentBar{max-width:850px;margin:auto}
+.scentBar h3{margin:0;font-size:clamp(32px,4vw,56px)}
+.scentBar p{margin:6px 0 18px}
+.scentBar button,.reviewHead button{width:46px;height:46px;border:1px solid;border-radius:50%;font-size:22px;flex-shrink:0}
+#buy{background:#380d20;color:white;padding:13px 26px;border-radius:40px;margin-right:14px}
+.reviewHead h2{margin:6px 0 18px}.reviewHead button{margin-left:8px}
+#track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:6px 0 24px;scrollbar-width:thin;scrollbar-color:currentColor transparent}
+figure{scroll-snap-align:start;margin:0;flex:0 0 calc((100% - 36px)/3);padding:32px;background:color-mix(in srgb,var(--wine) 6%,var(--cream));border-radius:18px;display:flex;flex-direction:column}
+blockquote{font:clamp(21px,1.85vw,32px)/1.28 Georgia;margin:24px 0 32px}
+figcaption{margin-top:auto;display:flex;align-items:center;gap:14px}figcaption .photo{width:52px;border-radius:50%}
+@media(max-width:900px){figure{flex-basis:47%}}
+@media(max-width:650px){figure{flex-basis:86%;padding:24px}#scents button{padding:0 10px}#perfumes,#reviews{padding:36px 4%}#word{font-size:27vw;top:0}#flacon{margin-top:12vw}.scentBar p{font-size:12px}.scentBar button,.reviewHead button{width:42px;height:42px}#turn{padding:0 6px}}

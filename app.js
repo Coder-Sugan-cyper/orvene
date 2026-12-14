@@ -48,8 +48,9 @@ document.addEventListener('click',async e=>{
  }
  if(a==='receipt')return receiptView()
  if(a==='print')return window.print()
+ if(['reviews','perfumes'].includes(a)){modal.close();$('#'+a).scrollIntoView();return}
  if(a==='contact'){modal.close();$('#contact').scrollIntoView();return}
- if(a==='menu')return show(['Fragrance','Skincare','Saved','Find your pairing','Shopping bag','Contact',...(localStorage.lastOrder?['Last receipt']:[])].map((v,j)=>btn([1,2,3,'quiz','bag','contact','receipt'][j],v,'full menu')).join(''))
+ if(a==='menu')return show(['Fragrance','Skincare','Saved','Find your pairing','Shopping bag','Perfume Collections','Reviews','Contact',...(localStorage.lastOrder?['Last receipt']:[])].map((v,j)=>btn([1,2,3,'quiz','bag','perfumes','reviews','contact','receipt'][j],v,'full menu')).join(''))
  if(a==='quiz')return show('<h2>Choose a ritual</h2>'+btn('am','Morning · fresh & floral','full option')+btn('pm','Evening · warm & woody','full option'))
  if(a==='am'||a==='pm'){const j=a==='am'?0:2;return show('<h2>Your pairing</h2>'+[j+1,j].map(n=>btn('p'+n,photo(n)+products[n][0]+' ↗','line full')).join(''))}
  if(/^[0-3]$/.test(a)){filter=+a;render();modal.close();$('#edit').scrollIntoView();return}
@@ -102,14 +103,56 @@ function animateGallery(){
  }
 }
 animateGallery()
-const story=$('#story'),rotate=viewer($('.model canvas'),0,products[0][0])
-let last=-1
-function scrollStory(){
- const y=story.getBoundingClientRect().top
- if(reduced.matches||y>innerHeight||y < -story.offsetHeight)return
- const t=Math.max(0,Math.min(1,(innerHeight-y)/(innerHeight+story.offsetHeight)))
- if(Math.abs(t-last)<.002)return
- last=t;rotate((t-.5)*4)
- story.style.setProperty('--t',t)
+
+const perfumes=$('#perfumes'),bottle=$('#flacon')
+const names=['Rose','Amber','Fig','Plum']
+let slide=0
+function pick(n){
+ slide=(n+4)%4
+ const id=slide*2,[name,,notes]=products[id]
+ perfumes.style.backgroundColor=['#edacc0','#f1be79','#b9d99f','#c4aedf'][slide]
+ $('#word').textContent=names[slide]
+ $('#scentName').textContent=name
+ $('#notes').textContent=notes
+ bottle.style.backgroundPosition=(slide%2)*100+'% '+Math.floor(slide/2)*100+'%'
+ bottle.dataset.go=$('#buy').dataset.go='p'+id
+ for(const [i,b] of [...$('#scents').children].entries())b.setAttribute('aria-pressed',i===slide)
+ if(!reduced.matches){
+  $('#word').animate([{transform:'translateX(35%)',opacity:0},{transform:'none',opacity:1}],{duration:550,easing:'ease-out'})
+  bottle.animate([{transform:'scale(.84) rotate(-7deg)',opacity:.35},{transform:'scale(1)',opacity:1}],{duration:450})
+ }
 }
-addEventListener('scroll',scrollStory,{passive:true});scrollStory()
+names.forEach((n,i)=>{
+ const b=document.createElement('button');b.textContent=n;b.onclick=()=>pick(i);$('#scents').append(b)
+})
+$('#prev').onclick=()=>pick(slide-1)
+$('#next').onclick=()=>pick(slide+1)
+$('#turn').onclick=()=>{current=slide*2;size=1;detail();$('.stage button').click()}
+let origin
+const stage=$('.showcase')
+stage.addEventListener('touchstart',e=>origin=e.touches[0],{passive:true})
+stage.addEventListener('touchend',e=>{
+ if(!origin)return
+ const t=e.changedTouches[0],dx=t.clientX-origin.clientX
+ if(Math.abs(dx)>Math.max(42,Math.abs(t.clientY-origin.clientY)))pick(slide+(dx<0?1:-1))
+ origin=null
+},{passive:true})
+pick(0)
+const track=$('#track')
+const samples=[
+ [0,'Anika','The rose comes through first. By lunchtime I notice the sandalwood more, especially on my scarf.'],
+ [5,'Maya','I use a little under makeup. The texture is light enough for my morning routine.'],
+ [4,'Dev','It smells like a fresh fig leaf after rain. I took the small bottle on holiday and kept reaching for it.'],
+ [2,'Ravi','Warm and woody without being too sweet. This is the one I wear out to dinner.'],
+ [7,'Leah','The peach is subtle. I keep the little jar in my bag and the larger one at home.'],
+ [6,'Amara','I bought it for the plum, but the black tea note is what makes it interesting.']
+]
+track.innerHTML=samples.map(([i,author,quote])=>'<figure><small>'+products[i][0]+'</small><blockquote>“'+quote+'”</blockquote><figcaption>'+photo(i)+author+'</figcaption></figure>').join('')
+function moveReview(dir){
+ const end=track.scrollWidth-track.clientWidth
+ const step=track.children[1].offsetLeft-track.children[0].offsetLeft
+ const left=dir>0&&track.scrollLeft>=end-2?0:dir<0&&track.scrollLeft<2?end:track.scrollLeft+step*dir
+ track.scrollTo({left,behavior:reduced.matches?'instant':'smooth'})
+}
+$('#backReview').onclick=()=>moveReview(-1)
+$('#nextReview').onclick=()=>moveReview(1)
